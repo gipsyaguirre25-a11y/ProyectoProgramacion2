@@ -13,7 +13,8 @@ import java.sql.SQLException;
  */
 public class ConexionBD {
 
-    private static final String URL = "jdbc:mariadb://localhost:3306/sistema_bancario";
+    //private static final String URL = "jdbc:mariadb://localhost:3306/sistema_bancario";
+    private static final String URL = "jdbc:mariadb://localhost:3306/sistema_bancario?sslMode=disable";
 
     private static final String USER = "usuario_banco";
     private static final String PASSWORD = "Banco2026";

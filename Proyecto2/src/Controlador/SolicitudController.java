@@ -182,8 +182,6 @@ public class SolicitudController {
         hilo1.start();
         hilo2.start();
 
-        // El coordinador espera a los trabajadores con join(),
-        // asi el hilo de eventos de Swing nunca queda bloqueado.
         Thread coordinador = new Thread(() -> {
 
             boolean interrumpido = false;
@@ -262,7 +260,6 @@ public class SolicitudController {
 
         panel.habilitarBotones(estado);
 
-        // No se agregan solicitudes con "Simular error" marcado
         panel.btnAgregar.setEnabled(
                 estado && !vista.cnkError.isSelected());
 

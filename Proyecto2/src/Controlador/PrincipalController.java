@@ -14,8 +14,6 @@ import java.awt.BorderLayout;
 import javax.swing.JFrame;
 
 /**
- * Controlador del menu principal: crea los modulos, conecta cada vista
- * con su controlador y mantiene actualizados los datos entre modulos.
  *
  * @author Diana
  */
@@ -37,7 +35,6 @@ public class PrincipalController {
 
         this.vista = vista;
 
-        // Crear vistas
         clientes = new FrmClientes();
         cuentas = new FrmCuentas();
         operaciones = new FrmOperaciones();
@@ -49,11 +46,9 @@ public class PrincipalController {
         operaciones.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
         historial.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
 
-        // El panel de solicitudes se muestra dentro de Operaciones
         operaciones.pnlContenedor.add(solicitudes, BorderLayout.CENTER);
         operaciones.pack();
 
-        // Crear controladores
         cuentaController = new CuentaController(cuentas, this::actualizar);
 
         historialController = new HistorialController(historial);
@@ -74,7 +69,6 @@ public class PrincipalController {
                 this::bloquear
         );
 
-        // Navegacion del menu
         vista.getBtnClientes().addActionListener(e -> abrirClientes());
         vista.getBtnCuentas().addActionListener(e -> abrirCuentas());
         vista.getBtnOperaciones().addActionListener(e -> abrirOperaciones());
@@ -108,7 +102,6 @@ public class PrincipalController {
         historial.setVisible(true);
     }
 
-    // Refresca saldos, cuentas e historial despues de cada cambio
     private void actualizar() {
 
         cuentaController.cargar();
@@ -122,8 +115,6 @@ public class PrincipalController {
         actualizar();
     }
 
-    // Mientras los hilos procesan, no se permite modificar
-    // clientes, cuentas ni cerrar las ventanas.
     private void bloquear(boolean estado) {
 
         boolean habilitado = !estado;

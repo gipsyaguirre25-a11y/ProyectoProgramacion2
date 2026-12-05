@@ -134,7 +134,6 @@ public class CuentaController {
 
             int idCliente = clientes.get(posicion).getIdCliente();
 
-            // CallableStatement: sp_crear_cuenta devuelve el ID generado
             int idCuenta = dao.crearCuenta(idCliente);
 
             cargar();
@@ -172,7 +171,6 @@ public class CuentaController {
 
         try {
 
-            // El UPDATE solo afecta la cuenta si esta ACTIVA y con saldo 0
             if (dao.cerrarCuenta(cuenta.getIdCuenta())) {
 
                 cargar();

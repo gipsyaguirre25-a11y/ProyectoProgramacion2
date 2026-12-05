@@ -20,28 +20,26 @@ import java.sql.Types;
  */
 public class CuentaDAO {
 
-    public ArrayList<Cuenta> listar() throws SQLException {
-        return buscar("");
-    }
-
-    public ArrayList<Cuenta> buscar(String texto) throws SQLException {
-
-        ArrayList<Cuenta> lista = new ArrayList<>();
+    public ArrayList<Cuenta> listar(Integer idCliente) throws SQLException {
 
         String sql = "SELECT c.*, cl.nombre AS propietario "
                 + "FROM cuentas c "
                 + "INNER JOIN clientes cl "
-                + "ON c.id_cliente = cl.id_cliente "
-                + "WHERE c.numero_cuenta LIKE ? "
-                + "OR cl.nombre LIKE ? "
-                + "OR cl.identificacion LIKE ? "
-                + "ORDER BY c.id_cuenta";
+                + "ON c.id_cliente = cl.id_cliente ";
+
+        if (idCliente != null) {
+            sql += "WHERE c.id_cliente = ? ";
+        }
+
+        sql += "ORDER BY c.id_cuenta";
+
+        ArrayList<Cuenta> lista = new ArrayList<>();
 
         try (Connection con = ConexionBD.getConexion(); PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setString(1, "%" + texto + "%");
-            ps.setString(2, "%" + texto + "%");
-            ps.setString(3, "%" + texto + "%");
+            if (idCliente != null) {
+                ps.setInt(1, idCliente);
+            }
 
             try (ResultSet rs = ps.executeQuery()) {
 
@@ -54,8 +52,7 @@ public class CuentaDAO {
                     cuenta.setNumeroCuenta(rs.getString("numero_cuenta"));
                     cuenta.setSaldo(rs.getBigDecimal("saldo"));
                     cuenta.setFechaApertura(
-                            rs.getTimestamp("fecha_apertura")
-                                    .toLocalDateTime());
+                            rs.getTimestamp("fecha_apertura").toLocalDateTime());
                     cuenta.setEstado(rs.getString("estado"));
                     cuenta.setPropietario(rs.getString("propietario"));
 
@@ -84,9 +81,9 @@ public class CuentaDAO {
 
     public boolean cerrarCuenta(int idCuenta) throws SQLException {
 
-        String sql = "UPDATE cuentas SET estado='CERRADA' "
-                + "WHERE id_cuenta=? AND saldo=0 "
-                + "AND estado='ACTIVA'";
+        String sql = "UPDATE cuentas SET estado = 'CERRADA' "
+                + "WHERE id_cuenta = ? AND saldo = 0 "
+                + "AND estado = 'ACTIVA'";
 
         try (Connection con = ConexionBD.getConexion(); PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -94,16 +91,6 @@ public class CuentaDAO {
 
             return ps.executeUpdate() == 1;
         }
+
     }
-
-    public ArrayList<Cuenta> listarActivas() throws SQLException {
-
-        ArrayList<Cuenta> lista = listar();
-
-        lista.removeIf(cuenta
-                -> !"ACTIVA".equals(cuenta.getEstado()));
-
-        return lista;
-    }
-
-}
+ }

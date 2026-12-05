@@ -20,7 +20,7 @@ import java.sql.Types;
  */
 public class OperacionDAO {
 
-    private BigDecimal maximo = new BigDecimal("99999999999.99");
+    private BigDecimal maximo = new BigDecimal("9999999999999.99");
 
     public void validarDatos(String tipo, Integer origen, Integer destino, BigDecimal monto) {
         if (monto == null
@@ -70,7 +70,7 @@ public class OperacionDAO {
             try {
                 Cuenta cuentaOrigen = null;
                 Cuenta cuentaDestino = null;
-                if (tipo.equals("TRASNFERENCIA")) {
+               if (tipo.equals("TRANSFERENCIA")) {
 
                     if (origen < destino) {
                         cuentaOrigen = bloquearCuenta(con, origen);
@@ -86,7 +86,7 @@ public class OperacionDAO {
                     cuentaOrigen = bloquearCuenta(con, origen);
                 }
                 String motivo = "";
-                if (cuentaOrigen != null && !cuentaOrigen.getEstado().equals("Activa")) {
+                if (cuentaOrigen != null && !cuentaOrigen.getEstado().equals("ACTIVA")) {
                     motivo = "Cuenta de origen cerrada";
                 } else if (cuentaDestino != null && !cuentaDestino.getEstado().equals("ACTIVA")) {
                     motivo = "Cuenta de destino cerrada";

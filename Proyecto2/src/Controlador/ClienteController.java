@@ -5,10 +5,9 @@
 package Controlador;
 
 import DAO.ClienteDAO;
-import modelo.Cliente;
-import Vista.FrmClientes;
+import Modelo.Cliente;
+import Vistas.FrmClientes;
 import java.sql.SQLException;
-import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -17,13 +16,21 @@ import javax.swing.table.DefaultTableModel;
  */
 public class ClienteController {
 
-    private FrmClientes vista;
-    private ClienteDAO dao;
+    private final FrmClientes vista;
+    private final ClienteDAO dao;
+    private final Runnable actualizar;
     private int idSeleccionado = 0;
 
     public ClienteController(FrmClientes vista) {
 
+        this(vista, () -> {
+        });
+    }
+
+    public ClienteController(FrmClientes vista, Runnable actualizar) {
+
         this.vista = vista;
+        this.actualizar = actualizar;
         this.dao = new ClienteDAO();
 
         vista.getBtnRegistrar().addActionListener(e -> registrar());
@@ -45,7 +52,10 @@ public class ClienteController {
     private void cargarTabla() {
 
         DefaultTableModel modelo = new DefaultTableModel(
-                new String[]{"ID", "Identificacion", "Nombre", "Telefono", "Correo"}, 0) {
+                new String[]{
+                    "ID", "Identificacion", "Nombre",
+                    "Telefono", "Correo"
+                }, 0) {
 
             @Override
             public boolean isCellEditable(int fila, int columna) {
@@ -55,7 +65,8 @@ public class ClienteController {
 
         try {
 
-            for (Cliente c : dao.buscar(vista.getTxtBuscar().getText().trim())) {
+            for (Cliente c : dao.buscar(
+                    vista.getTxtBuscar().getText().trim())) {
 
                 modelo.addRow(new Object[]{
                     c.getIdCliente(),
@@ -69,6 +80,7 @@ public class ClienteController {
             vista.getTblClientes().setModel(modelo);
 
         } catch (SQLException e) {
+
             mostrarMensaje(e.getMessage());
         }
     }
@@ -78,10 +90,14 @@ public class ClienteController {
         Cliente c = new Cliente();
 
         c.setIdCliente(idSeleccionado);
-        c.setIdentificacion(vista.getTxtIdentificacion().getText().trim());
-        c.setNombre(vista.getTxtNombre().getText().trim());
-        c.setTelefono(vista.getTxtTelefono().getText().trim());
-        c.setCorreo(vista.getTxtCorreo().getText().trim());
+        c.setIdentificacion(
+                vista.getTxtIdentificacion().getText().trim());
+        c.setNombre(
+                vista.getTxtNombre().getText().trim());
+        c.setTelefono(
+                vista.getTxtTelefono().getText().trim());
+        c.setCorreo(
+                vista.getTxtCorreo().getText().trim());
 
         if (c.getIdentificacion().isEmpty()
                 || c.getNombre().isEmpty()
@@ -101,6 +117,13 @@ public class ClienteController {
                     "Los datos superan el tamaño permitido");
         }
 
+        if (!c.getCorreo().matches(
+                "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+
+            throw new IllegalArgumentException(
+                    "Ingrese un correo electronico valido");
+        }
+
         return c;
     }
 
@@ -109,19 +132,25 @@ public class ClienteController {
         try {
 
             if (dao.insertar(obtenerDatos())) {
-                mostrarMensaje("Cliente registrado correctamente");
+
+                mostrarMensaje(
+                        "Cliente registrado correctamente");
+
                 limpiar();
                 cargarTabla();
+                actualizar.run();
             }
 
         } catch (SQLException | IllegalArgumentException e) {
-            mostrarMensaje(e.getMessage());
+
+            mostrarError(e);
         }
     }
 
     private void editar() {
 
         if (idSeleccionado == 0) {
+
             mostrarMensaje("Seleccione un cliente");
             return;
         }
@@ -129,39 +158,44 @@ public class ClienteController {
         try {
 
             if (dao.actualizar(obtenerDatos())) {
+
                 mostrarMensaje("Cliente actualizado");
+
                 limpiar();
                 cargarTabla();
+                actualizar.run();
             }
 
         } catch (SQLException | IllegalArgumentException e) {
-            mostrarMensaje(e.getMessage());
+
+            mostrarError(e);
         }
     }
 
     private void eliminar() {
 
         if (idSeleccionado == 0) {
+
             mostrarMensaje("Seleccione un cliente");
             return;
         }
 
-        int respuesta = JOptionPane.showConfirmDialog(
-                vista, "¿Desea eliminar el cliente?",
-                "Confirmar", JOptionPane.YES_NO_OPTION);
-
-        if (respuesta == JOptionPane.YES_OPTION) {
+        if (vista.confirmar("¿Desea eliminar el cliente?")) {
 
             try {
 
                 if (dao.eliminar(idSeleccionado)) {
+
                     mostrarMensaje("Cliente eliminado");
+
                     limpiar();
                     cargarTabla();
+                    actualizar.run();
                 }
 
             } catch (SQLException e) {
-                mostrarMensaje("No se pudo eliminar: " + e.getMessage());
+
+                mostrarError(e);
             }
         }
     }
@@ -171,34 +205,66 @@ public class ClienteController {
         int fila = vista.getTblClientes().getSelectedRow();
 
         if (fila == -1) {
+
             idSeleccionado = 0;
             return;
         }
 
-        idSeleccionado = Integer.parseInt(vista.getTblClientes().getValueAt(fila, 0).toString());
+        idSeleccionado = Integer.parseInt(
+                vista.getTblClientes()
+                        .getValueAt(fila, 0).toString());
 
-        vista.getTxtIdentificacion().setText(vista.getTblClientes().getValueAt(fila, 1).toString());
+        vista.getTxtIdentificacion().setText(
+                vista.getTblClientes()
+                        .getValueAt(fila, 1).toString());
 
-        vista.getTxtNombre().setText(vista.getTblClientes().getValueAt(fila, 2).toString());
+        vista.getTxtNombre().setText(
+                vista.getTblClientes()
+                        .getValueAt(fila, 2).toString());
 
-        vista.getTxtTelefono().setText(vista.getTblClientes().getValueAt(fila, 3).toString());
+        vista.getTxtTelefono().setText(
+                vista.getTblClientes()
+                        .getValueAt(fila, 3).toString());
 
-        vista.getTxtCorreo().setText(vista.getTblClientes().getValueAt(fila, 4).toString());
+        vista.getTxtCorreo().setText(
+                vista.getTblClientes()
+                        .getValueAt(fila, 4).toString());
     }
 
     private void limpiar() {
 
         idSeleccionado = 0;
 
-        vista.getTxtIdentificacion().setText("");
-        vista.getTxtNombre().setText("");
-        vista.getTxtTelefono().setText("");
-        vista.getTxtCorreo().setText("");
-        vista.getTblClientes().clearSelection();
+        vista.limpiarCampos();
+    }
+
+    private void mostrarError(Exception e) {
+
+        if (e instanceof SQLException) {
+
+            SQLException error = (SQLException) e;
+
+            if (error.getErrorCode() == 1062) {
+
+                mostrarMensaje("La identificacion ya existe");
+                return;
+            }
+
+            if (error.getErrorCode() == 1451) {
+
+                mostrarMensaje(
+                        "No se puede eliminar un cliente "
+                        + "con cuentas activas o cerradas");
+
+                return;
+            }
+        }
+
+        mostrarMensaje(e.getMessage());
     }
 
     private void mostrarMensaje(String mensaje) {
-        JOptionPane.showMessageDialog(vista, mensaje);
-    }
 
+        vista.mostrarMensaje(mensaje);
+    }
 }

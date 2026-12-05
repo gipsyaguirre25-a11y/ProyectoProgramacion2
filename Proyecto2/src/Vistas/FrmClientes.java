@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package Vista;
+package Vistas;
 
 /**
  *
@@ -60,6 +60,33 @@ public class FrmClientes extends javax.swing.JFrame {
 
     public javax.swing.JTable getTblClientes() {
         return tblClientes;
+    }
+
+    public void mostrarMensaje(String mensaje) {
+        javax.swing.JOptionPane.showMessageDialog(this, mensaje);
+    }
+
+    public boolean confirmar(String mensaje) {
+        int respuesta = javax.swing.JOptionPane.showConfirmDialog(
+                this, mensaje, "Confirmar",
+                javax.swing.JOptionPane.YES_NO_OPTION);
+
+        return respuesta == javax.swing.JOptionPane.YES_OPTION;
+    }
+
+    public void limpiarCampos() {
+        txtIdentificacion.setText("");
+        txtNombre.setText("");
+        txtTelefono.setText("");
+        txtCorreo.setText("");
+        tblClientes.clearSelection();
+        txtIdentificacion.requestFocus();
+    }
+
+    public void habilitarBotones(boolean estado) {
+        btnRegistrar.setEnabled(estado);
+        btnEditar.setEnabled(estado);
+        btnEliminar.setEnabled(estado);
     }
 
     /**

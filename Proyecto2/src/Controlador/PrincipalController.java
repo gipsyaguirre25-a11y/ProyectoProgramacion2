@@ -49,24 +49,23 @@ public class PrincipalController {
         operaciones.pnlContenedor.add(solicitudes, BorderLayout.CENTER);
         operaciones.pack();
 
-        cuentaController = new CuentaController(cuentas, this::actualizar);
+        cuentaController = new CuentaController(cuentas, () -> actualizar());
 
         historialController = new HistorialController(historial);
 
         operacionController = new OperacionController(
                 operaciones,
                 solicitudes,
-                this::actualizar
+                () -> actualizar()
         );
 
-        new ClienteController(clientes, this::actualizarClientes);
+        new ClienteController(clientes, () -> actualizarClientes());
 
         new SolicitudController(
                 solicitudes,
                 operaciones,
                 operacionController,
-                this::actualizar,
-                this::bloquear
+                this
         );
 
         vista.getBtnClientes().addActionListener(e -> abrirClientes());
@@ -102,7 +101,7 @@ public class PrincipalController {
         historial.setVisible(true);
     }
 
-    private void actualizar() {
+    public void actualizar() {
 
         cuentaController.cargar();
         operacionController.cargarCuentas();
@@ -115,7 +114,7 @@ public class PrincipalController {
         actualizar();
     }
 
-    private void bloquear(boolean estado) {
+    public void bloquear(boolean estado) {
 
         boolean habilitado = !estado;
 

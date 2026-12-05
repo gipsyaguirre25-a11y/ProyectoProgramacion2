@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
-import java.util.function.Consumer;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
@@ -27,8 +26,7 @@ public class SolicitudController {
     private final PnlSolicitudes panel;
     private final FrmOperaciones vista;
     private final OperacionController operaciones;
-    private final Runnable actualizar;
-    private final Consumer<Boolean> bloquear;
+    private final PrincipalController principal;
     private final DefaultTableModel modelo;
 
     private final ArrayList<Solicitud> solicitudes = new ArrayList<>();
@@ -39,14 +37,12 @@ public class SolicitudController {
     public SolicitudController(PnlSolicitudes panel,
             FrmOperaciones vista,
             OperacionController operaciones,
-            Runnable actualizar,
-            Consumer<Boolean> bloquear) {
+            PrincipalController principal) {
 
         this.panel = panel;
         this.vista = vista;
         this.operaciones = operaciones;
-        this.actualizar = actualizar;
-        this.bloquear = bloquear;
+        this.principal = principal;
 
         modelo = new DefaultTableModel(new String[]{
             "ID", "Tipo", "Origen", "Destino",
@@ -172,11 +168,11 @@ public class SolicitudController {
         cambiarControles(false);
 
         Thread hilo1 = new Thread(
-                new Trabajador(cola, inicio, this::mostrar),
+                new Trabajador(cola, inicio, () -> mostrar()),
                 "Trabajador 1");
 
         Thread hilo2 = new Thread(
-                new Trabajador(cola, inicio, this::mostrar),
+                new Trabajador(cola, inicio, () -> mostrar()),
                 "Trabajador 2");
 
         hilo1.start();
@@ -208,7 +204,7 @@ public class SolicitudController {
 
                 try {
 
-                    actualizar.run();
+                    principal.actualizar();
 
                 } finally {
 
@@ -263,7 +259,7 @@ public class SolicitudController {
         panel.btnAgregar.setEnabled(
                 estado && !vista.cnkError.isSelected());
 
-        bloquear.accept(!estado);
+        principal.bloquear(!estado);
     }
 
     private void mostrar() {
